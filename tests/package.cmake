@@ -20,6 +20,7 @@ execute_process(
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -S "${consumer_source}" -B "${work_dir}/build"
         ${generator_args} "-Dfileclipboard_DIR=${prefix}/${package_dir}"
+        "-Dlibcocoa_DIR=${libcocoa_dir}"
         "-DCMAKE_BUILD_TYPE=${config}"
     COMMAND_ERROR_IS_FATAL ANY
 )

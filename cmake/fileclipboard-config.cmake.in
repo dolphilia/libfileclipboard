@@ -1,5 +1,10 @@
 @PACKAGE_INIT@
 
+if("@fileclipboard_package_needs_libcocoa@" STREQUAL "TRUE")
+    include(CMakeFindDependencyMacro)
+    find_dependency(libcocoa CONFIG)
+endif()
+
 if("@fileclipboard_package_needs_pkgconfig@" STREQUAL "TRUE")
     include(CMakeFindDependencyMacro)
     find_dependency(PkgConfig)

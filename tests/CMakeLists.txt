@@ -16,7 +16,7 @@ add_test(NAME fileclipboard.core COMMAND fileclipboard_core_test)
 set_tests_properties(fileclipboard.core PROPERTIES LABELS core)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-    add_executable(fileclipboard_macos_test macos.m ${core_sources} ${platform_sources})
+    add_executable(fileclipboard_macos_test macos.c ${core_sources} ${platform_sources})
     configure_library_test(fileclipboard_macos_test)
     target_link_libraries(fileclipboard_macos_test PRIVATE ${fileclipboard_platform_libraries})
     add_test(NAME fileclipboard.macos COMMAND fileclipboard_macos_test)
@@ -75,6 +75,7 @@ if(NOT CMAKE_CROSSCOMPILING)
         "-Dtoolset=${CMAKE_GENERATOR_TOOLSET}"
         "-Dpackage_dir=${fileclipboard_cmake_dir}"
         "-Dbin_dir=${CMAKE_INSTALL_BINDIR}"
+        "-Dlibcocoa_dir=${libcocoa_DIR}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/package.cmake"
     )
     set_tests_properties(fileclipboard.package PROPERTIES LABELS package)

@@ -10,12 +10,14 @@ option(FILECLIPBOARD_BUILD_EXAMPLE "Build the paste example" ON)
 set(fileclipboard_core_sources src/core.c src/result.c)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-    enable_language(OBJC)
-    set(fileclipboard_platform_sources src/macos.m)
-    set(fileclipboard_platform_libraries
-        "$<LINK_LIBRARY:FRAMEWORK,AppKit>"
-        "$<LINK_LIBRARY:FRAMEWORK,CoreFoundation>"
-    )
+    if(NOT TARGET libcocoa::libcocoa)
+        find_package(libcocoa CONFIG REQUIRED)
+    endif()
+    set(fileclipboard_platform_sources src/macos.c)
+    set(fileclipboard_platform_libraries libcocoa::libcocoa)
+    if(NOT BUILD_SHARED_LIBS)
+        set(fileclipboard_package_needs_libcocoa TRUE)
+    endif()
 elseif(WIN32)
     set(fileclipboard_platform_sources src/windows.c)
     set(fileclipboard_platform_libraries user32 shell32)
@@ -36,12 +38,8 @@ function(fileclipboard_configure_target target)
         C_STANDARD 17
         C_STANDARD_REQUIRED YES
         C_EXTENSIONS NO
-        OBJC_STANDARD 17
-        OBJC_STANDARD_REQUIRED YES
-        OBJC_EXTENSIONS NO
     )
     target_compile_options(${target} PRIVATE
-        "$<$<COMPILE_LANGUAGE:OBJC>:-fobjc-arc>"
         "$<$<C_COMPILER_ID:MSVC>:/utf-8>"
     )
 endfunction()
@@ -51,7 +49,6 @@ add_library(fileclipboard::fileclipboard ALIAS fileclipboard)
 fileclipboard_configure_target(fileclipboard)
 set_target_properties(fileclipboard PROPERTIES
     C_VISIBILITY_PRESET hidden
-    OBJC_VISIBILITY_PRESET hidden
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
 )
@@ -66,7 +63,7 @@ if(WIN32 AND BUILD_SHARED_LIBS)
 endif()
 
 if(FILECLIPBOARD_BUILD_EXAMPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-    add_executable(fileclipboard_example MACOSX_BUNDLE examples/macos.m)
+    add_executable(fileclipboard_example MACOSX_BUNDLE examples/macos.c)
     fileclipboard_configure_target(fileclipboard_example)
     set_target_properties(fileclipboard_example PROPERTIES
         MACOSX_BUNDLE_BUNDLE_NAME "libfileclipboard Example"
