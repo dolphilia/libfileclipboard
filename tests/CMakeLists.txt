@@ -65,8 +65,18 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 if(NOT CMAKE_CROSSCOMPILING)
+    set(package_build "${PROJECT_BINARY_DIR}")
+    set(package_libcocoa_dir "${libcocoa_DIR}")
+    if(fileclipboard_package_needs_libcocoa)
+        get_target_property(libcocoa_imported libcocoa::libcocoa IMPORTED)
+        if(NOT libcocoa_imported)
+            # Install both libraries when the parent project builds libcocoa.
+            set(package_build "${CMAKE_BINARY_DIR}")
+            set(package_libcocoa_dir "")
+        endif()
+    endif()
     add_test(NAME fileclipboard.package COMMAND "${CMAKE_COMMAND}"
-        "-Dlibrary_build=${PROJECT_BINARY_DIR}"
+        "-Dlibrary_build=${package_build}"
         "-Dconsumer_source=${CMAKE_CURRENT_SOURCE_DIR}/consumer"
         "-Dwork_dir=${CMAKE_CURRENT_BINARY_DIR}/package"
         "-Dconfig=$<CONFIG>"
@@ -75,7 +85,7 @@ if(NOT CMAKE_CROSSCOMPILING)
         "-Dtoolset=${CMAKE_GENERATOR_TOOLSET}"
         "-Dpackage_dir=${fileclipboard_cmake_dir}"
         "-Dbin_dir=${CMAKE_INSTALL_BINDIR}"
-        "-Dlibcocoa_dir=${libcocoa_DIR}"
+        "-Dlibcocoa_dir=${package_libcocoa_dir}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/package.cmake"
     )
     set_tests_properties(fileclipboard.package PROPERTIES LABELS package)
